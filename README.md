@@ -24,6 +24,16 @@ Proyek ini dibangun sebagai website statis dengan HTML, CSS, dan JavaScript murn
 - Aktivitas terbaru dan penanda peminjaman yang terlambat
 - Unduh cadangan data dalam format JSON
 - Tampilan responsif untuk desktop dan perangkat mobile
+- Pemilihan mode Pengunjung (katalog baca-saja) atau Petugas (dashboard pengelolaan)
+
+## Mode Pengunjung dan Petugas
+
+Saat aplikasi dibuka, pilih salah satu mode:
+
+- **Pengunjung** dapat mencari dan menyaring buku yang tersedia, tanpa tombol untuk mengubah data.
+- **Petugas** dapat mengelola buku, anggota, serta peminjaman dan pengembalian. Gunakan **Ganti mode** untuk kembali ke pemilihan mode.
+
+Pemilihan mode hanya membedakan tampilan, bukan autentikasi. Karena tidak ada backend, siapa pun dapat memilih mode Petugas. Data disimpan di `localStorage` browser, sehingga perubahan petugas hanya terlihat pada browser/perangkat yang sama dan tidak tersinkron ke pengunjung lain. Jangan gunakan aplikasi ini untuk menyimpan data anggota sungguhan atau operasional bersama tanpa backend dan autentikasi server.
 
 ## Teknologi
 
@@ -63,7 +73,7 @@ Seluruh data aplikasi disimpan otomatis pada `localStorage` browser dengan key:
 ruang-baca-library-v1
 ```
 
-Data tetap tersimpan selama penyimpanan browser tidak dihapus atau situs tidak dibuka dalam mode privat/incognito. Untuk menyimpan salinan data, gunakan ikon unduh pada bagian atas halaman atau tombol **Unduh cadangan data** di sidebar.
+Data tetap tersimpan selama penyimpanan browser tidak dihapus atau situs tidak dibuka dalam mode privat/incognito. Data tiap perangkat/browser terpisah. Untuk menyimpan salinan data, gunakan ikon unduh pada bagian atas halaman atau tombol **Unduh cadangan data** di sidebar.
 
 > Data cadangan hanya mencakup isi aplikasi saat itu dan diunduh sebagai file JSON.
 

@@ -44,9 +44,126 @@
       cursor: pointer;
     }
 
-    .app-shell {
-      display: flex;
+    #modeChooser {
       min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+    }
+
+    .mode-card {
+      width: min(100%, 760px);
+      padding: clamp(24px, 5vw, 48px);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .mode-brand {
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      margin-bottom: 24px;
+    }
+
+    .mode-card h1 {
+      font-size: clamp(28px, 5vw, 40px);
+    }
+
+    .mode-copy {
+      max-width: 560px;
+      margin: 12px 0 25px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .mode-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .mode-option {
+      min-height: 150px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      color: var(--ink);
+      text-align: left;
+      transition: .18s ease;
+    }
+
+    .mode-option:hover {
+      border-color: #9dc2b3;
+      transform: translateY(-2px);
+    }
+
+    .mode-option strong,
+    .mode-option span {
+      display: block;
+    }
+
+    .mode-option strong {
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+
+    .mode-option span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .mode-notice,
+    .public-notice {
+      border-radius: 10px;
+      background: #fff7eb;
+      color: #80643b;
+      font-size: 11px;
+      line-height: 1.6;
+      padding: 12px 14px;
+    }
+
+    .mode-notice {
+      margin-top: 18px;
+    }
+
+    .app-shell {
+      display: none;
+      min-height: 100vh;
+    }
+
+    body[data-mode] .app-shell {
+      display: flex;
+    }
+
+    body[data-mode] #modeChooser {
+      display: none;
+    }
+
+    body[data-mode="visitor"] .sidebar {
+      display: none;
+    }
+
+    body[data-mode="visitor"] .main {
+      width: 100%;
+    }
+
+    body[data-mode="visitor"] #globalSearch,
+    body[data-mode="visitor"] #backupButton {
+      display: none;
+    }
+
+    body[data-mode="visitor"] #menuButton {
+      display: none;
+    }
+
+    .public-notice {
+      margin-top: 20px;
     }
 
     .sidebar {
@@ -1152,6 +1269,14 @@
     }
 
     @media (max-width: 760px) {
+      #modeChooser {
+        padding: 16px;
+      }
+
+      .mode-options {
+        grid-template-columns: 1fr;
+      }
+
       .sidebar {
         position: fixed;
         left: -260px;
@@ -1325,6 +1450,25 @@
 </head>
 
 <body>
+  <section id="modeChooser" aria-labelledby="modeTitle">
+    <div class="mode-card">
+      <div class="mode-brand">LIBRAVA · SISTEM PERPUSTAKAAN</div>
+      <div class="eyebrow">Selamat datang</div>
+      <h1 id="modeTitle">Pilih mode penggunaan</h1>
+      <p class="mode-copy">Pengunjung dapat melihat katalog buku yang tersedia. Petugas dapat mengelola buku, anggota, serta transaksi peminjaman.</p>
+      <div class="mode-options">
+        <button class="mode-option" id="visitorModeButton" type="button">
+          <strong>Masuk sebagai Pengunjung</strong>
+          <span>Lihat dan cari katalog buku yang tersedia tanpa mengubah data.</span>
+        </button>
+        <button class="mode-option" id="staffModeButton" type="button">
+          <strong>Masuk sebagai Petugas</strong>
+          <span>Buka dashboard untuk mengelola koleksi, anggota, peminjaman, dan pengembalian.</span>
+        </button>
+      </div>
+      <div class="mode-notice">Mode petugas tidak memakai login atau database. Siapa pun dapat memilihnya, dan data hanya tersimpan di browser/perangkat ini. Perubahan petugas tidak otomatis muncul pada perangkat pengunjung lain.</div>
+    </div>
+  </section>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
       <div class="brand">
@@ -1394,6 +1538,7 @@
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
               <path d="m7 10 5 5 5-5M12 15V3" />
             </svg></button>
+          <button class="button button-outline" id="modeSwitch" type="button">Ganti mode</button>
         </div>
       </header>
       <div class="content" id="content"></div>
@@ -1452,6 +1597,7 @@
     let loanFilter = "active";
     let globalQuery = "";
     let bookCategory = "Semua kategori";
+    let userMode = "";
 
     function loadData() {
       try {
@@ -1494,7 +1640,23 @@
       document.getElementById("toastWrap").appendChild(el);
       setTimeout(() => el.remove(), 3200);
     }
+    function chooseMode(mode) {
+      userMode = mode;
+      document.body.dataset.mode = mode;
+      currentPage = mode === "visitor" ? "books" : "dashboard";
+      globalQuery = "";
+      bookCategory = "Semua kategori";
+      document.getElementById("globalSearch").value = "";
+      document.getElementById("breadcrumbCurrent").textContent = mode === "visitor" ? "Katalog Buku" : "Ringkasan";
+      render();
+    }
+    function showModeChooser() {
+      closeModal();
+      userMode = "";
+      delete document.body.dataset.mode;
+    }
     function setPage(page) {
+      if (userMode === "visitor" && page !== "books") return;
       currentPage = page;
       document.querySelectorAll("#navigation button").forEach(button => button.classList.toggle("active", button.dataset.page === page));
       document.getElementById("breadcrumbCurrent").textContent = ({ dashboard: "Ringkasan", books: "Koleksi Buku", loans: "Peminjaman", members: "Anggota" })[page];
@@ -1508,8 +1670,13 @@
       document.getElementById("navMemberCount").textContent = data.members.length;
     }
     function render() {
+      if (!userMode) return;
       updateNav();
       const root = document.getElementById("content");
+      if (userMode === "visitor") {
+        root.innerHTML = renderPublicCatalog();
+        return;
+      }
       if (currentPage === "dashboard") root.innerHTML = renderDashboard();
       if (currentPage === "books") root.innerHTML = renderBooks();
       if (currentPage === "loans") root.innerHTML = renderLoans();
@@ -1578,6 +1745,20 @@
       return `<div class="page-heading"><div><div class="eyebrow">Jelajahi koleksi</div><h1>Koleksi buku</h1><p class="page-description">Temukan dan kelola semua buku yang tersedia di perpustakaan.</p></div><button class="button button-primary" data-action="add-book">${icon.plus} Tambah buku</button></div>
         <section class="section-panel"><div class="section-toolbar"><div><div class="toolbar-title">${books.length} buku ditemukan</div><div class="panel-subtitle">Pilih buku untuk melihat ketersediaan atau mulai peminjaman</div></div><div class="toolbar-controls"><select class="select" id="categoryFilter"><option>Semua kategori</option>${categories.map(cat => `<option ${bookCategory === cat ? "selected" : ""}>${escapeHtml(cat)}</option>`).join("")}</select><button class="button button-outline" data-action="add-book">${icon.plus} Buku baru</button></div></div>
         ${books.length ? `<div class="book-grid">${books.map(bookCard).join("")}</div>` : `<div class="empty-state"><strong>Buku tidak ditemukan</strong>Coba kata kunci atau kategori lain.</div>`}</section>`;
+    }
+    function renderPublicCatalog() {
+      const availableBooks = data.books.filter(book => availableCount(book) > 0);
+      let books = availableBooks.filter(book => `${book.title} ${book.author} ${book.category} ${book.isbn}`.toLowerCase().includes(globalQuery.trim().toLowerCase()));
+      if (bookCategory !== "Semua kategori") books = books.filter(book => book.category === bookCategory);
+      const categories = [...new Set(availableBooks.map(book => book.category).filter(Boolean))].sort();
+      return `<div class="page-heading"><div><div class="eyebrow">Katalog publik</div><h1>Buku yang tersedia</h1><p class="page-description">Jelajahi koleksi buku yang saat ini dapat dipinjam.</p></div></div>
+        <section class="section-panel"><div class="section-toolbar"><div><div class="toolbar-title">${books.length} buku tersedia</div><div class="panel-subtitle">Katalog hanya untuk dilihat; peminjaman dicatat oleh petugas.</div></div><div class="toolbar-controls"><input class="field table-tools-search" id="publicSearch" placeholder="Cari judul, penulis, ISBN..." value="${escapeHtml(globalQuery)}" aria-label="Cari katalog buku"><select class="select" id="categoryFilter" aria-label="Filter kategori"><option>Semua kategori</option>${categories.map(cat => `<option ${bookCategory === cat ? "selected" : ""}>${escapeHtml(cat)}</option>`).join("")}</select></div></div>
+        ${books.length ? `<div class="book-grid">${books.map(publicBookCard).join("")}</div>` : `<div class="empty-state"><strong>Tidak ada buku tersedia</strong>Coba kata kunci atau kategori lain.</div>`}</section>
+        <p class="public-notice">Catatan: tanpa database, katalog dan perubahan petugas hanya tersimpan di browser ini. Pengunjung dari perangkat lain tidak otomatis melihat pembaruan.</p>`;
+    }
+    function publicBookCard(book) {
+      const available = availableCount(book);
+      return `<article class="book-card"><div class="book-cover cover-${Number(book.cover) >= 1 && Number(book.cover) <= 8 ? book.cover : 1}"><div class="cover-title">${escapeHtml(book.title)}</div><div class="cover-author">${escapeHtml(book.author)}</div></div><div class="book-info"><div class="book-category">${escapeHtml(book.category)}</div><div class="book-title" title="${escapeHtml(book.title)}">${escapeHtml(book.title)}</div><div class="book-author">${escapeHtml(book.author)} · ${book.year || "—"}</div><div class="book-meta"><span class="availability">${available} tersedia</span></div></div></article>`;
     }
     function renderLoans() {
       const query = globalQuery.trim().toLowerCase();
@@ -1724,6 +1905,7 @@
       if (button) setPage(button.dataset.page);
     });
     document.getElementById("content").addEventListener("click", event => {
+      if (userMode !== "staff") return;
       const pageButton = event.target.closest("[data-page]");
       if (pageButton) { setPage(pageButton.dataset.page); return; }
       const filterButton = event.target.closest("[data-filter]");
@@ -1747,10 +1929,10 @@
       if (event.target.id === "categoryFilter") { bookCategory = event.target.value; render(); }
     });
     document.getElementById("content").addEventListener("input", event => {
-      if (event.target.id === "memberSearch") {
-        const cursor = event.target.selectionStart;
+      if (event.target.id === "memberSearch" || event.target.id === "publicSearch") {
+        const inputId = event.target.id, cursor = event.target.selectionStart;
         globalQuery = event.target.value; render();
-        const input = document.getElementById("memberSearch"); input.focus(); input.setSelectionRange(cursor, cursor);
+        const input = document.getElementById(inputId); input.focus(); input.setSelectionRange(cursor, cursor);
       }
     });
     document.getElementById("globalSearch").addEventListener("input", event => {
@@ -1771,6 +1953,9 @@
     document.getElementById("mobileOverlay").addEventListener("click", () => {
       document.getElementById("sidebar").classList.remove("open"); document.getElementById("mobileOverlay").classList.remove("visible");
     });
+    document.getElementById("visitorModeButton").addEventListener("click", () => chooseMode("visitor"));
+    document.getElementById("staffModeButton").addEventListener("click", () => chooseMode("staff"));
+    document.getElementById("modeSwitch").addEventListener("click", showModeChooser);
     document.addEventListener("keydown", event => { if (event.key === "Escape") closeModal(); });
     render();
   </script>
