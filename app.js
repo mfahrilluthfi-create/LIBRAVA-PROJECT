@@ -444,12 +444,25 @@ function openLoanForm(bookId = "") {
     if (!loanBook || availableCount(loanBook) < 1) return toast("Buku sudah tidak tersedia. Pilih buku lain.", true);
     const borrowDate = String(form.get("borrowDate")), dueDate = String(form.get("dueDate"));
     if (dueDate < borrowDate) return toast("Batas pengembalian tidak boleh sebelum tanggal pinjam.", true);
+    const loanDays = Math.round((new Date(dueDate) - new Date(borrowDate)) / 86400000);
+    if (loanDays > 14) return toast("Lama peminjaman maksimal 14 hari.", true);
     const loan = { id: uid("l"), bookId: loanBook.id, memberId: String(form.get("loanMember")), borrowedAt: borrowDate, dueAt: dueDate, returnedAt: null };
     data.loans.unshift(loan);
     const member = getMember(loan.memberId);
     data.activity.unshift({ type: "borrow", text: `${member?.name || "Anggota"} meminjam`, detail: loanBook.title, date: new Date().toISOString() });
     saveData(); closeModal(); render(); toast("Peminjaman berhasil dicatat.");
   });
+}
+// Menjaga fokus papan ketik tetap berada di dalam dialog yang sedang terbuka.
+function trapModalFocus(event) {
+  const modal = document.querySelector("#modalRoot .modal");
+  if (!modal) return;
+  const focusable = [...modal.querySelectorAll("button:not([disabled]), input, select, textarea, a[href]")];
+  if (!focusable.length) return;
+  const first = focusable[0], last = focusable[focusable.length - 1];
+  const outside = !modal.contains(document.activeElement);
+  if (event.shiftKey && (outside || document.activeElement === first)) { event.preventDefault(); last.focus(); }
+  else if (!event.shiftKey && (outside || document.activeElement === last)) { event.preventDefault(); first.focus(); }
 }
 function closeModal() { document.getElementById("modalRoot").innerHTML = ""; }
 function advanceRequest(requestId) {
@@ -708,7 +721,10 @@ document.getElementById("menuButton").addEventListener("click", () => {
 document.getElementById("mobileOverlay").addEventListener("click", () => {
   document.getElementById("sidebar").classList.remove("open"); document.getElementById("mobileOverlay").classList.remove("visible");
 });
-document.addEventListener("keydown", event => { if (event.key === "Escape") closeModal(); });
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") { closeModal(); return; }
+  if (event.key === "Tab") trapModalFocus(event);
+});
 const isAuthenticated = Boolean(currentUser);
 if (isAuthenticated) {
   applyUserBadge();
