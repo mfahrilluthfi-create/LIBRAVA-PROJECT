@@ -97,7 +97,7 @@ Buka `index.html` di browser. Data contoh dimuat otomatis dan dapat dikembalikan
 
 - **Website yang sudah di-deploy:** https://librava-project.vercel.app/
 - **Repository source code:** https://github.com/mfahrilluthfi-create/LIBRAVA-PROJECT
-- **Video demo (maksimal 3 menit):** [ISI TAUTAN VIDEO]
+- **Video demo (maksimal 3 menit):** [https://youtu.be/__36qRROOC8?si=eLT-fF7ESy4i-wIA]
 - **Dokumen ringkasan PDF (3 sampai 5 halaman):** [docs/LIBRAVA-Ringkasan-Karya.pdf](docs/LIBRAVA-Ringkasan-Karya.pdf)
 
 ## 9. Akun Demonstrasi untuk Juri
